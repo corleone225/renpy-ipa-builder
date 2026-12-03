@@ -5,7 +5,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       vars:
-        GOFILE_ID: "m4U2L1jB"
+        GOFILE_URL: "https://gofile.io/d/m4U2L1jB"
     scripts:
       - name: Télécharger le SDK Ren'Py
         script: |
@@ -18,20 +18,22 @@ workflows:
       - name: Télécharger et extraire le jeu
         script: |
           set -e
-          TOKEN=$(curl -s -X POST https://api.gofile.io/accounts | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['token'])")
-          DIRECT_URL=$(curl -s -H "Authorization: Bearer $TOKEN" "https://api.gofile.io/contents/${GOFILE_ID}?wt=4fd6sg89d7s6" | python3 -c "import sys,json; children=json.load(sys.stdin)['data']['children']; print(next(iter(children.values()))['link'])")
-          curl -L -H "Cookie: accountToken=$TOKEN" "$DIRECT_URL" -o game.zip
+          pip3 install -q gofile-downloader
+          gofile-downloader "$GOFILE_URL"
+          ZIP_FILE=$(ls *.zip | head -n 1)
           mkdir -p game_src
-          unzip -q game.zip -d game_src
+          unzip -q "$ZIP_FILE" -d game_src
           GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
           echo "GAME_DIR=$GAME_DIR" >> $CM_ENV
       - name: Générer le projet Xcode et compiler l'IPA
         script: |
           set -e
           ./renpy-sdk/renpy.sh ./renpy-sdk/launcher ios_create "$GAME_DIR" ./ios_project
+          PROJ=$(ls -d ./ios_project/*.xcodeproj | head -n 1)
+          SCHEME=$(basename "$PROJ" .xcodeproj)
           xcodebuild \
-            -project ./ios_project/*.xcodeproj \
-            -scheme "$(basename ./ios_project/*.xcodeproj .xcodeproj)" \
+            -project "$PROJ" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath ./build \
