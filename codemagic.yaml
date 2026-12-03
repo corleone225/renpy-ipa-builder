@@ -5,7 +5,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       vars:
-        GAME_ZIP_ID: "1bx9GOF7360iFowYyStubYet2cpr3ExPk"
+        GOFILE_ID: "m4U2L1jB"
     scripts:
       - name: Télécharger le SDK Ren'Py
         script: |
@@ -18,8 +18,9 @@ workflows:
       - name: Télécharger et extraire le jeu
         script: |
           set -e
-          pip3 install -q gdown
-          gdown "$GAME_ZIP_ID" -O game.zip
+          TOKEN=$(curl -s -X POST https://api.gofile.io/accounts | python3 -c "import sys,json; print(json.load(sys.stdin)['data']['token'])")
+          DIRECT_URL=$(curl -s -H "Authorization: Bearer $TOKEN" "https://api.gofile.io/contents/${GOFILE_ID}?wt=4fd6sg89d7s6" | python3 -c "import sys,json; children=json.load(sys.stdin)['data']['children']; print(next(iter(children.values()))['link'])")
+          curl -L -H "Cookie: accountToken=$TOKEN" "$DIRECT_URL" -o game.zip
           mkdir -p game_src
           unzip -q game.zip -d game_src
           GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
