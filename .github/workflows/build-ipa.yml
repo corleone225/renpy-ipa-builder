@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-13
     steps:
       - name: Télécharger le SDK Ren'Py
         run: |
