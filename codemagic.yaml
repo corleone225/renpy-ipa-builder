@@ -1,0 +1,41 @@
+workflows:
+  build-renpy-ipa:
+    name: Build Ren'Py IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        GAME_ZIP_URL: "https://drive.google.com/file/d/1bx9GOF7360iFowYyStubYet2cpr3ExPk/view?usp=sharing"
+    scripts:
+      - name: Télécharger le SDK Ren'Py
+        script: |
+          RENPY_VER="8.3.4"
+          curl -L -o renpy.dmg "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-sdk.dmg"
+          hdiutil attach renpy.dmg -mountpoint /Volumes/renpy
+          cp -R "/Volumes/renpy/renpy-${RENPY_VER}-sdk" ./renpy-sdk
+          hdiutil detach /Volumes/renpy
+      - name: Télécharger et extraire le jeu
+        script: |
+          pip3 install -q gdown
+          gdown --fuzzy "$GAME_ZIP_URL" -O game.zip
+          mkdir -p game_src
+          unzip -q game.zip -d game_src
+          GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
+          echo "GAME_DIR=$GAME_DIR" >> $CM_ENV
+      - name: Générer le projet Xcode et compiler l'IPA
+        script: |
+          ./renpy-sdk/renpy.sh ./renpy-sdk/launcher ios_create "$GAME_DIR" ./ios_project
+          xcodebuild \
+            -project ./ios_project/*.xcodeproj \
+            -scheme "$(basename ./ios_project/*.xcodeproj .xcodeproj)" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ./build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p Payload
+          cp -R ./build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r -y game-unsigned.ipa Payload
+    artifacts:
+      - game-unsigned.ipa
