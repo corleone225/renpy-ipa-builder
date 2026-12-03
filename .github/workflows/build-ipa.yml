@@ -21,7 +21,7 @@ jobs:
 
       - name: Télécharger et extraire le jeu
         run: |
-          curl -L -o game.zip "${{ github.event.inputs.game_zip_url }}"
+          pip3 install -q gdown && gdown --fuzzy "${{ github.event.inputs.game_zip_url }}" -O game.zip
           mkdir -p game_src
           unzip -q game.zip -d game_src
           GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
