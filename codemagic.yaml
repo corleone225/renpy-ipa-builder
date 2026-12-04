@@ -11,10 +11,9 @@ workflows:
         script: |
           set -e
           RENPY_VER="8.3.4"
-          curl -L -o renpy.dmg "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-sdk.dmg"
-          hdiutil attach renpy.dmg -mountpoint /Volumes/renpy
-          ditto "/Volumes/renpy/renpy-${RENPY_VER}-sdk" ./renpy-sdk
-          hdiutil detach /Volumes/renpy
+          curl -L -o renpy.zip "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-sdk.zip"
+          unzip -q renpy.zip
+          mv "renpy-${RENPY_VER}-sdk" ./renpy-sdk
       - name: Télécharger et extraire le jeu
         script: |
           set -e
