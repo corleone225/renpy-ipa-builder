@@ -16,16 +16,20 @@ workflows:
           mv "renpy-${RENPY_VER}-sdk" ./renpy-sdk
           curl -L -o renios.zip "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-renios.zip"
           unzip -q -o renios.zip -d ./renpy-sdk
+          rm -f renpy.zip renios.zip
       - name: Télécharger et extraire le jeu
         script: |
           set -e
           git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git
           pip3 install -q requests
           python3 gofile-downloader/gofile-downloader.py "$GOFILE_URL"
-          ZIP_FILE=$(find . -name "*.zip" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" ! -name "renpy.zip" ! -name "renios.zip" | head -n 1)
+          echo "ZIP_FILE=$ZIP_FILE"
           mkdir -p game_src
           unzip -q "$ZIP_FILE" -d game_src
           GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
+          echo "GAME_DIR=$GAME_DIR"
+          du -sh "$GAME_DIR"
           echo "GAME_DIR=$GAME_DIR" >> $CM_ENV
       - name: Générer le projet Xcode et compiler l'IPA
         script: |
@@ -53,6 +57,7 @@ workflows:
           APP_PATH=$(ls -d Payload/*.app | head -n 1)
           mkdir -p "$APP_PATH/base"
           cp -R "$GAME_DIR/game" "$APP_PATH/base/"
-          zip -r -y game-unsigned.ipa Payload
+          zip -r -y -q game-unsigned.ipa Payload
+          ls -lh game-unsigned.ipa
     artifacts:
       - game-unsigned.ipa
