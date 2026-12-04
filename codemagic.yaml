@@ -19,7 +19,7 @@ workflows:
         script: |
           set -e
           git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git
-          pip3 install -q -r gofile-downloader/requirements.txt
+          pip3 install -q requests
           python3 gofile-downloader/gofile-downloader.py "$GOFILE_URL"
           ZIP_FILE=$(ls *.zip | head -n 1)
           mkdir -p game_src
