@@ -23,7 +23,8 @@ workflows:
           set -e
           PROJ=$(find game_src -maxdepth 3 -name "*.xcodeproj" | head -n 1)
           echo "PROJ=$PROJ"
-          python3 -c 'import re,sys; p=sys.argv[1]; s=open(p).read(); s=re.sub(r"name = ([^;\"]+[\s-][^;\"]*);", r"name = \"\1\";", s); open(p,"w").write(s)' "$PROJ/project.pbxproj"
+          python3 -c 'import re,sys; p=sys.argv[1]; s=open(p).read(); s=re.sub(r"name = ([^;\"]+[\s-][^;\"]*);", lambda m: "name = \"" + m.group(1) + "\";", s); open(p,"w").write(s)' "$PROJ/project.pbxproj"
+          plutil -lint "$PROJ/project.pbxproj"
           SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{getline; gsub(/^[ \t]+|[ \t]+$/, ""); print; exit}')
           echo "SCHEME=$SCHEME"
           xcodebuild \
