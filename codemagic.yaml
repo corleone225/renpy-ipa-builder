@@ -18,8 +18,9 @@ workflows:
       - name: Télécharger et extraire le jeu
         script: |
           set -e
-          pip3 install -q gofile-downloader
-          gofile-downloader "$GOFILE_URL"
+          git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git
+          pip3 install -q -r gofile-downloader/requirements.txt
+          python3 gofile-downloader/gofile-downloader.py "$GOFILE_URL"
           ZIP_FILE=$(ls *.zip | head -n 1)
           mkdir -p game_src
           unzip -q "$ZIP_FILE" -d game_src
