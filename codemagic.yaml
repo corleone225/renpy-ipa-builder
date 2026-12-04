@@ -21,7 +21,7 @@ workflows:
           git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git
           pip3 install -q requests
           python3 gofile-downloader/gofile-downloader.py "$GOFILE_URL"
-          ZIP_FILE=$(ls *.zip | head -n 1)
+          ZIP_FILE=$(find . -name "*.zip" | head -n 1)
           mkdir -p game_src
           unzip -q "$ZIP_FILE" -d game_src
           GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
