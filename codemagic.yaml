@@ -14,6 +14,8 @@ workflows:
           curl -L -o renpy.zip "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-sdk.zip"
           unzip -q renpy.zip
           mv "renpy-${RENPY_VER}-sdk" ./renpy-sdk
+          curl -L -o renios.zip "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-renios.zip"
+          unzip -q -o renios.zip -d ./renpy-sdk
       - name: Télécharger et extraire le jeu
         script: |
           set -e
