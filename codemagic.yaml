@@ -37,7 +37,7 @@ workflows:
             cp -R "$GAME_DIR/game" ./ios_project/base/
           fi
           PROJ=$(ls -d ./ios_project/*.xcodeproj | head -n 1)
-          SCHEME=$(basename "$PROJ" .xcodeproj)
+          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{getline; gsub(/^[ \t]+|[ \t]+$/, ""); print; exit}')
           xcodebuild \
             -project "$PROJ" \
             -scheme "$SCHEME" \
