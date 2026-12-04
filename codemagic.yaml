@@ -6,43 +6,25 @@ workflows:
     environment:
       xcode: 16.4
       vars:
-        GOFILE_URL: "https://gofile.io/d/m4U2L1jB"
+        GOFILE_URL: "https://gofile.io/d/nyH0bLnQ"
     scripts:
-      - name: Télécharger le SDK Ren'Py
-        script: |
-          set -e
-          RENPY_VER="8.3.4"
-          curl -L -o renpy.zip "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-sdk.zip"
-          unzip -q renpy.zip
-          mv "renpy-${RENPY_VER}-sdk" ./renpy-sdk
-          curl -L -o renios.zip "https://www.renpy.org/dl/${RENPY_VER}/renpy-${RENPY_VER}-renios.zip"
-          unzip -q -o renios.zip -d ./renpy-sdk
-          rm -f renpy.zip renios.zip
       - name: Télécharger et extraire le jeu
         script: |
           set -e
           git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git
           pip3 install -q requests
           python3 gofile-downloader/gofile-downloader.py "$GOFILE_URL"
-          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" ! -name "renpy.zip" ! -name "renios.zip" | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
           echo "ZIP_FILE=$ZIP_FILE"
           mkdir -p game_src
           unzip -q "$ZIP_FILE" -d game_src
-          GAME_DIR=$(find game_src -type d -name "game" | head -n 1 | xargs dirname)
-          echo "GAME_DIR=$GAME_DIR"
-          du -sh "$GAME_DIR"
-          echo "GAME_DIR=$GAME_DIR" >> $CM_ENV
-      - name: Générer le projet Xcode et compiler l'IPA
+      - name: Compiler le projet Xcode en IPA
         script: |
           set -e
-          openssl ecparam -name prime256v1 -genkey -noout -out ./renpy-sdk/update.pem
-          ./renpy-sdk/renpy.sh ./renpy-sdk/launcher ios_create "$GAME_DIR" ./ios_project || true
-          if [ ! -d "./ios_project/base" ]; then
-            mkdir -p ./ios_project/base
-            cp -R "$GAME_DIR/game" ./ios_project/base/
-          fi
-          PROJ=$(ls -d ./ios_project/*.xcodeproj | head -n 1)
+          PROJ=$(find game_src -maxdepth 3 -name "*.xcodeproj" | head -n 1)
+          echo "PROJ=$PROJ"
           SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{getline; gsub(/^[ \t]+|[ \t]+$/, ""); print; exit}')
+          echo "SCHEME=$SCHEME"
           xcodebuild \
             -project "$PROJ" \
             -scheme "$SCHEME" \
