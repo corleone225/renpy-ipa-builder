@@ -30,6 +30,7 @@ workflows:
       - name: Générer le projet Xcode et compiler l'IPA
         script: |
           set -e
+          openssl ecparam -name prime256v1 -genkey -noout -out ./renpy-sdk/update.pem
           ./renpy-sdk/renpy.sh ./renpy-sdk/launcher ios_create "$GAME_DIR" ./ios_project
           PROJ=$(ls -d ./ios_project/*.xcodeproj | head -n 1)
           SCHEME=$(basename "$PROJ" .xcodeproj)
