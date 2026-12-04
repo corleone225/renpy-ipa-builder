@@ -31,7 +31,11 @@ workflows:
         script: |
           set -e
           openssl ecparam -name prime256v1 -genkey -noout -out ./renpy-sdk/update.pem
-          ./renpy-sdk/renpy.sh ./renpy-sdk/launcher ios_create "$GAME_DIR" ./ios_project
+          ./renpy-sdk/renpy.sh ./renpy-sdk/launcher ios_create "$GAME_DIR" ./ios_project || true
+          if [ ! -d "./ios_project/base" ]; then
+            mkdir -p ./ios_project/base
+            cp -R "$GAME_DIR/game" ./ios_project/base/
+          fi
           PROJ=$(ls -d ./ios_project/*.xcodeproj | head -n 1)
           SCHEME=$(basename "$PROJ" .xcodeproj)
           xcodebuild \
